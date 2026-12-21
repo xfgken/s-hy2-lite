@@ -7,7 +7,7 @@
 在 VPS 的 root 终端粘贴下面一行。脚本会引导你选择 IP 或域名，以及 HTTP 或 HTTPS 订阅。
 
 ```bash
-(d=$(mktemp -d) && trap 'rm -rf -- "$d"' EXIT && curl -fsSL https://codeload.github.com/xfgken/s-hy2-lite/tar.gz/92833f61e7a8e942bfefaf0a155134fbdb91785c -o "$d/source.tgz" && tar -xzf "$d/source.tgz" --strip-components=1 -C "$d" && bash "$d/install.sh")
+bash <(curl -fsSL https://raw.githubusercontent.com/xfgken/s-hy2-lite/main/install.sh)
 ```
 
 首次安装默认使用 UDP 443。HTTP 订阅默认使用 TCP 8080，HTTPS 默认使用 TCP 8443。完成后终端会打印 HY2 直连和 Clash 订阅。

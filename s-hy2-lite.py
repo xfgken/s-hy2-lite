@@ -359,8 +359,8 @@ def nginx_site(options, token):
 
 
 def setup(options, yaml):
-    installed_units = run("systemctl", "list-unit-files", "--no-legend", "--no-pager",
-                          HY2_UNIT, capture=True)
+    installed_units = run("systemctl", "list-unit-files", "--type=service",
+                          "--no-legend", "--no-pager", capture=True)
     installed = any(line.split()[0] == HY2_UNIT for line in installed_units.splitlines()
                     if line.strip())
     fresh = not installed and not HY2_CONFIG.exists()
@@ -453,8 +453,8 @@ if __name__ == "__main__":
     try:
         main()
     except subprocess.CalledProcessError as error:
-        # Avoid printing full command arguments when a dependency fails.
-        sys.exit(f"配置失败：{error.cmd[0]} 退出码 {error.returncode}")
+        command = " ".join(error.cmd) if error.cmd[0] == "systemctl" else error.cmd[0]
+        sys.exit(f"配置失败：{command} 退出码 {error.returncode}")
     except (EOFError, KeyboardInterrupt):
         sys.exit("已取消配置")
     except (OSError, ValueError, KeyError, AttributeError, TypeError) as error:

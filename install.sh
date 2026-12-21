@@ -7,8 +7,16 @@ if (( EUID != 0 )); then
 fi
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+installer="$script_dir/s-hy2-lite.py"
+download_dir=""
+if [[ ! -f "$installer" ]]; then
+    download_dir=$(mktemp -d)
+    trap 'rm -rf -- "$download_dir"' EXIT
+    installer="$download_dir/s-hy2-lite.py"
+    curl -fsSL --retry 2 https://raw.githubusercontent.com/xfgken/s-hy2-lite/main/s-hy2-lite.py -o "$installer"
+fi
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
-    /usr/bin/python3 "$script_dir/s-hy2-lite.py" --help
+    /usr/bin/python3 "$installer" --help
     exit
 fi
 
@@ -23,4 +31,7 @@ if (( ${#packages[@]} )); then
     apt-get install -y "${packages[@]}"
 fi
 
-exec /usr/bin/python3 "$script_dir/s-hy2-lite.py" "$@"
+if [[ -z "$download_dir" ]]; then
+    exec /usr/bin/python3 "$installer" "$@"
+fi
+/usr/bin/python3 "$installer" "$@"
