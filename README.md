@@ -4,33 +4,13 @@
 
 ## 从 GitHub 一键安装到 VPS
 
-在 VPS 的 root 终端粘贴整段命令。仓库为私有，按 GitHub CLI 提示在手机浏览器完成设备授权。本命令安装已验证的交互版源码，自动检测公网 IPv4，并使用 HTTP 分发 Clash 订阅。
+在 VPS 的 root 终端粘贴下面一行。脚本会引导你选择 IP 或域名，以及 HTTP 或 HTTPS 订阅。
 
 ```bash
-(
-  set -euo pipefail
-  if ! command -v gh >/dev/null || ! command -v curl >/dev/null; then
-    apt-get update
-    apt-get install -y gh curl ca-certificates
-  fi
-
-  tmp=$(mktemp -d)
-  trap 'rm -rf -- "$tmp"' EXIT
-  export GH_CONFIG_DIR="$tmp/gh"
-  mkdir -p "$GH_CONFIG_DIR" "$tmp/src"
-
-  gh auth login --hostname github.com --web --git-protocol https --insecure-storage
-  gh api --hostname github.com \
-    repos/xfgken/s-hy2-lite/tarball/92833f61e7a8e942bfefaf0a155134fbdb91785c \
-    > "$tmp/source.tar.gz"
-  tar -xzf "$tmp/source.tar.gz" --strip-components=1 -C "$tmp/src"
-
-  address=$(curl -4fsS --max-time 10 https://api.ipify.org)
-  bash "$tmp/src/install.sh" --host "$address" --web http
-)
+(d=$(mktemp -d) && trap 'rm -rf -- "$d"' EXIT && curl -fsSL https://codeload.github.com/xfgken/s-hy2-lite/tar.gz/92833f61e7a8e942bfefaf0a155134fbdb91785c -o "$d/source.tgz" && tar -xzf "$d/source.tgz" --strip-components=1 -C "$d" && bash "$d/install.sh")
 ```
 
-首次安装默认使用 UDP 443 和 TCP 8080。成功后终端会显示 HY2 直连与 Clash 订阅两条链接。需要域名或 HTTPS 时，改用下方的交互安装。
+首次安装默认使用 UDP 443。HTTP 订阅默认使用 TCP 8080，HTTPS 默认使用 TCP 8443。完成后终端会打印 HY2 直连和 Clash 订阅。
 
 ## 交互安装
 
